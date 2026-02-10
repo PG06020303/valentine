@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine?</title>
+  <style>
+    :root { --pink:#ff3b7a; --bg1:#ffe6ee; --bg2:#fff7fb; }
+
+    body{
+      margin:0; min-height:100vh;
+      display:grid; place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background:#fff;
+      border-radius:22px;
+      padding:30px 26px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.14);
+      text-align:center;
+      position:relative;
+    }
+
+    h1{ margin:0 0 8px; font-size: clamp(26px, 4vw, 40px); }
+    p{ margin:0 0 18px; opacity:.8; font-size: clamp(14px, 2.3vw, 16px); }
+
+    .btnRow{
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:8px;
+      position:relative;
+      z-index:2;
+    }
+
+    button{
+      border:0;
+      border-radius:999px;
+      padding:12px 18px;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,.12);
+      transition: transform .12s ease, box-shadow .12s ease;
+      user-select:none;
+    }
+
+    #yes{
+      background:var(--pink);
+      color:#fff;
+      transform: scale(1);
+    }
+
+    #no{
+      background:#f1f1f1;
+      color:#111;
+      position:relative;
+    }
+
+    .yesClone{
+      background:var(--pink);
+      color:#fff;
+      animation: pop .16s ease-out;
+    }
+
+    @keyframes pop{
+      from{ transform: scale(.86); }
+      to{ transform: scale(1); }
+    }
+
+    .confetti{
+      position:absolute;
+      inset:-40px;
+      pointer-events:none;
+      opacity:0;
+      transition: opacity .2s ease;
+      z-index:1;
+    }
+
+    .confetti.on{ opacity:1; }
+
+    .result{
+      display:none;
+      margin-top:18px;
+      font-size: clamp(18px, 3vw, 22px);
+      line-height:1.35;
+    }
+
+    .tinyTip{
+      margin-top:14px;
+      font-size:12px;
+      opacity:.6;
+    }
+
+    /* optional cute floating hearts background */
+    .heart{
+      position:absolute;
+      font-size:18px;
+      opacity:.25;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(30vh); }
+      to{ transform: translateY(-140vh); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1 id="title">Will you be my Valentine? 💘</h1>
+    <p id="subtitle">Choose wisely 😇</p>
+
+    <div class="btnRow" id="btnRow">
+      <button id="yes">YES 💖</button>
+      <button id="no">No</button>
+    </div>
+
+    <div class="result" id="result">
+      YAYYYYY!! 🥰💐<br/>
+      <span style="opacity:.85">Okay Valentine, come get your kiss.</span>
+    </div>
+
+    <div class="tinyTip">Tip: Click “No” a few times for the full effect 😄</div>
+  </div>
+
+  <script>
+    // ==== Simple customization (edit these) ====
+    const husbandName = "Karthi"; // e.g. "Alex" (leave blank if you want)
+    const fromName = "Love, Divya";    // e.g. "Love, Sara" (optional)
+    // ==========================================
+
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const yes = document.getElementById("yes");
+    const no = document.getElementById("no");
+    const btnRow = document.getElementById("btnRow");
+    const result = document.getElementById("result");
+
+    if (husbandName.trim()) title.textContent = `Will you be my Valentine, ${husbandName}? 💘`;
+    if (fromName.trim()) subtitle.textContent = `(${fromName})`;
+
+    let noClicks = 0;
+    let yesScale = 1;
+
+    function celebrate(){
+      btnRow.style.display = "none";
+      result.style.display = "block";
+      spawnHearts(40);
+    }
+
+    function addYesButton(label){
+      const b = document.createElement("button");
+      b.className = "yesClone";
+      b.textContent = label;
+      b.addEventListener("click", celebrate);
+      btnRow.appendChild(b);
+    }
+
+    function moveNoButton(){
+      // Make "No" scoot around (stays inside the card area visually)
+      const x = (Math.random() * 160) - 80;
+      const y = (Math.random() * 90) - 45;
+      no.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function spawnHearts(count){
+      for (let i=0; i<count; i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.textContent = Math.random() < 0.5 ? "💗" : "💘";
+        h.style.left = Math.random() * 100 + "vw";
+        h.style.top = (60 + Math.random() * 60) + "vh";
+        h.style.animationDuration = (4 + Math.random() * 4) + "s";
+        h.style.fontSize = (14 + Math.random() * 18) + "px";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 9000);
+      }
+    }
+
+    yes.addEventListener("click", celebrate);
+
+    no.addEventListener("click", () => {
+      noClicks++;
+
+      // YES grows bigger each time
+      yesScale = Math.min(2.6, yesScale + 0.18);
+      yes.style.transform = `scale(${yesScale})`;
+
+      // NO gets more dramatic + harder to choose
+      const noTexts = ["No", "No 😒", "Really? 😭", "Stop 😤", "Be serious 😳", "You can’t win 😈"];
+      no.textContent = noTexts[Math.min(noClicks, noTexts.length - 1)];
+
+      // Spawn extra YES options (viral “Yes everywhere” effect)
+      const yesTexts = [
+        "YES 💘",
+        "YES PLEASE 🥰",
+        "OK FINE YES 😌",
+        "YES MY LOVE 💖",
+        "YES YES YES 💞",
+        "I CHOOSE YES 😍",
+        "YES FOREVER 💍"
+      ];
+      addYesButton(yesTexts[Math.min(noClicks - 1, yesTexts.length - 1)]);
+
+      // Move the NO button a bit
+      moveNoButton();
+
+      // After enough clicks, hide "No" entirely (optional but funny)
+      if (noClicks >= 10) {
+        no.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
